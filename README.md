@@ -45,7 +45,7 @@ This type of visualization is commonly used in **aviation monitoring dashboards,
 
 View the live demo here:
 
-**https://aviation-weather-demo-qfcqc8dtx-ashads-projects.vercel.app**
+**https://aviation-weather-demo.vercel.app**
 
 ---
 
