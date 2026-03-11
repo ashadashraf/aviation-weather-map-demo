@@ -1,7 +1,14 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import MarkerClusterGroup from "react-leaflet-cluster";
 import L from "leaflet";
 import useWeather from "../hooks/useWeather";
 import { getFlightCategoryColor } from "../utils/flightCategoryColor";
+import Legend from "./Legend";
+import LastUpdated from "./LastUpdated";
+
+import "leaflet/dist/leaflet.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
 
 const airports = [
   // North America
@@ -51,12 +58,13 @@ const airports = [
 function createIcon(color) {
   return new L.DivIcon({
     html: `<div style="
-        background:${color};
-        width:16px;
-        height:16px;
-        border-radius:50%;
-        border:2px solid white;
-      "></div>`,
+      background:${color};
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      border:2px solid white;
+      box-shadow:0 0 4px rgba(0,0,0,0.4);
+    "></div>`,
     className: "",
   });
 }
@@ -64,44 +72,54 @@ function createIcon(color) {
 export default function AviationMap() {
   const weatherData = useWeather(airports);
 
+  const currentTime = new Date().toUTCString().split(" ")[4];
+
   return (
-    <MapContainer center={[20, 0]} zoom={2} style={{ height: "90vh" }}>
-      <TileLayer
-        attribution="OpenStreetMap"
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+    <div style={{ position: "relative" }}>
+      <MapContainer center={[20, 0]} zoom={2} style={{ height: "90vh" }}>
+        {/* <TileLayer
+          attribution="OpenStreetMap"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        /> */}
+        <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
 
-      {airports.map((airport) => {
-        const weather = weatherData[airport.code];
+        <MarkerClusterGroup chunkedLoading>
+          {airports.map((airport) => {
+            const weather = weatherData[airport.code];
 
-        let color = "gray";
+            let color = "gray";
 
-        if (weather?.flight_rules) {
-          color = getFlightCategoryColor(weather.flight_rules);
-        }
+            if (weather?.flight_rules) {
+              color = getFlightCategoryColor(weather.flight_rules);
+            }
 
-        return (
-          <Marker
-            key={airport.code}
-            position={[airport.lat, airport.lon]}
-            icon={createIcon(color)}
-          >
-            <Popup>
-              <b>{airport.name}</b>
-              <br />
-              ICAO: {airport.code}
-              <br />
-              Flight Category: {weather?.flight_rules || "Loading..."}
-              <br />
-              Temp: {weather?.temperature?.value ?? "--"} °C
-              <br />
-              Wind: {weather?.wind_speed?.value ?? "--"} kt
-              <br />
-              Visibility: {weather?.visibility?.value ?? "--"}
-            </Popup>
-          </Marker>
-        );
-      })}
-    </MapContainer>
+            return (
+              <Marker
+                key={airport.code}
+                position={[airport.lat, airport.lon]}
+                icon={createIcon(color)}
+              >
+                <Popup>
+                  <b>{airport.name}</b>
+                  <br />
+                  ICAO: {airport.code}
+                  <br />
+                  Flight Category: {weather?.flight_rules || "Loading..."}
+                  <br />
+                  Temp: {weather?.temperature?.value ?? "--"} °C
+                  <br />
+                  Wind: {weather?.wind_speed?.value ?? "--"} kt
+                  <br />
+                  Visibility: {weather?.visibility?.value ?? "--"}
+                </Popup>
+              </Marker>
+            );
+          })}
+        </MarkerClusterGroup>
+      </MapContainer>
+
+      <Legend />
+      <LastUpdated time={currentTime} />
+    </div>
   );
 }
